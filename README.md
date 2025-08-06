@@ -81,3 +81,4 @@ end
 See [main.lua](main.lua) for a full demo.
 
 ## License
+MIT LICENSE
