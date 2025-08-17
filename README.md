@@ -1,84 +1,107 @@
 # Thyme
 
-Thyme is a lightweight Lua timing and scheduling utility designed for use with [LÖVE](https://love2d.org/) and other Lua environments. It provides simple APIs for timers, countdowns, timelines, coroutines, and more.
+A lightweight Lua time utility for timers, scheduling, timelines, and coroutines. Works great with **LÖVE (love2d)** but can also be used standalone.
 
-## Features
+---
 
-- Wait/delay with callbacks
-- Timeline system with chaining, looping, pause/resume
-- Scheduled/repeated callbacks
-- Coroutine-based sleep/yield
-- Countdown timers
-- Time formatting utilities
-
-## Usage
-
-Copy `Thyme.lua` into your project and require it:
+## Installation
 
 ```lua
-local Thyme = require("Thyme")
+local Thyme = require("thyme")
 ```
 
-### Basic Timer
+---
+
+## API Overview
+
+### Timers & Scheduling
+
+* **`Thyme.wait(sec, callback)`** → Run callback after `sec` seconds.
+* **`Thyme.schedule(every, callback)`** → Run repeatedly every `every` seconds. Returns a handle with `cancel()`.
+* **`Thyme.update(dt)`** → Must be called each frame (e.g. in `love.update`).
+
+**Example:**
 
 ```lua
-Thyme.wait(2, function()
-    print("2 seconds passed!")
-end)
+Thyme.wait(2, function() print("2 seconds later!") end)
+local task = Thyme.schedule(1, function() print("every 1s") end)
 ```
 
-### Timeline Example
+### Timelines
+
+Build sequences of waits and actions.
 
 ```lua
-local timeline = Thyme.timeline()
+local t = Thyme.timeline()
     :wait(1)
-    :after(function() print("1s passed") end)
+    :after(function() print("step 1") end)
     :wait(2)
-    :after(function() print("3s passed") end)
+    :after(function() print("step 2") end)
     :loop()
-```
 
-In your update loop:
-
-```lua
+-- in love.update
 function love.update(dt)
     Thyme.update(dt)
-    timeline:update(dt)
+    t:update(dt)
 end
 ```
 
-### Coroutine Sleep
+Methods: `wait(sec)`, `after(cb)`, `loop()`, `pause()`, `resume()`
+
+### Coroutines
+
+* **`Thyme.yield(fn)`** → Run coroutine-wrapped function.
+* **`Thyme.sleep(sec)`** → Sleep inside coroutine.
+* **`Thyme.tick()`** → Sleep for one frame.
+
+**Example:**
 
 ```lua
 Thyme.yield(function()
-    print("Sleeping...")
-    Thyme.sleep(2)
-    print("Awake after 2 seconds!")
+    print("Start")
+    Thyme.sleep(1)
+    print("1s later")
 end)
 ```
 
-### Countdown Timer
+### Helpers
+
+* **`Thyme.formatTime(sec)`** → `(h, m, s)`
+* **`Thyme.formatClock(sec)`** → `"HH:MM:SS"`
+* **`Thyme.osTime()`** → Current epoch seconds.
+* **`Thyme.date()`** → `(day, month, year)`
+* **`Thyme.timeStamp()`** → ISO timestamp.
+* **`Thyme.frameClock(fps)`** → Frame delta.
+* **`Thyme.profile(fn)`** → Run and return execution time.
+* **`Thyme.formatDelta(sec)`** → Human-readable `"time ago"` string.
+* **`Thyme.timeout(sec)`** → Returns closure that becomes `true` after `sec`.
+* **`Thyme.countdown(sec)`** → Stateful countdown function.
+* **`Thyme.since(timestamp)`** → Seconds since timestamp.
+
+**Example:**
 
 ```lua
-local countdown = Thyme.countdown(10)
-function love.update(dt)
-    local timeLeft = countdown(dt)
-    print("Time left:", timeLeft)
-end
+print(Thyme.formatClock(3661)) -- 01:01:01
+print(Thyme.formatDelta(90))   -- 1m ago
 ```
 
-## API
+### Timer Table (Independent Manager)
 
-- `Thyme.wait(seconds, callback)`
-- `Thyme.timeline()`
-- `Thyme.schedule(interval, callback)`
-- `Thyme.yield(fn)`
-- `Thyme.sleep(seconds)` (coroutine only)
-- `Thyme.countdown(seconds)`
-- `Thyme.formatClock(seconds)`
-- `Thyme.update(dt)`
+```lua
+local manager = Thyme.timerTable()
+manager:add(2, function() print("done") end)
+manager:update(dt)
+```
 
-See [main.lua](main.lua) for a full demo.
+---
+
+## Version
+
+* `Thyme.getVersion()` → Returns string version.
+* `Thyme._VERSION` → Version constant.
+
+---
 
 ## License
-MIT LICENSE
+
+MIT License
